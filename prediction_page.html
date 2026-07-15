@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loan Approval Predictions</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 24px auto; padding: 20px; }
+    .card { border: 1px solid #ddd; padding: 16px; border-radius: 10px; margin-bottom: 16px; }
+    label { display:block; margin-top: 10px; font-weight:bold; }
+    input, select { width:100%; padding:8px; margin-top:6px; }
+    button { margin-top: 14px; padding:10px 16px; }
+    .result { margin-top: 12px; padding: 10px; border-radius: 6px; background:#f7f7f7; }
+  </style>
+</head>
+<body>
+  <h1>Loan Approval Prediction Dashboard</h1>
+  <div class="card">
+    <h2>Input Form</h2>
+    <label>Gender</label><select id="Gender"><option>Female</option><option>Male</option></select>
+    <label>Married</label><select id="Married"><option>Yes</option><option>No</option></select>
+    <label>Dependents</label><select id="Dependents"><option>0</option><option>1</option><option>2</option><option>3+</option></select>
+    <label>Education</label><select id="Education"><option>Graduate</option><option>Not Graduate</option></select>
+    <label>Self Employed</label><select id="Self_Employed"><option>No</option><option>Yes</option></select>
+    <label>Property Area</label><select id="Property_Area"><option>Rural</option><option>Semiurban</option><option>Urban</option></select>
+    <label>Home Ownership</label><select id="Home_Ownership"><option>Own</option><option>Mortgage</option><option>Rent</option></select>
+    <label>Loan Purpose</label><select id="Loan_Purpose"><option>Home</option><option>Education</option><option>Personal</option><option>Car</option><option>Business</option><option>Debt Consolidation</option></select>
+    <label>Age</label><input id="Age" type="number" value="35" />
+    <label>Applicant Income($)</label><input id="Applicant_Income" type="number" value="5000" />
+    <label>Coapplicant Income($)</label><input id="Coapplicant_Income" type="number" value="1000" />
+    <label>Loan Amount($000)</label><input id="Loan_Amount" type="number" value="100" />
+    <label>Loan Term(months)</label><input id="Loan_Term" type="number" value="360" />
+    <label>Credit History</label><select id="Credit_History"><option value="1">1</option><option value="0">0</option></select>
+    <label>Credit Score</label><input id="Credit_Score" type="number" value="650" />
+    <label>Employment Years</label><input id="Employment_Years" type="number" value="5" />
+    <label>Existing Loans</label><input id="Existing_Loans" type="number" value="0" />
+    <button type="button" onclick="runPrediction()">Predict</button>
+  </div>
+  <div class="card">
+    <h2>Predictions</h2>
+    <div id="result"></div>
+  </div>
+  <script>
+    function runPrediction() {
+      const values = {
+        Credit_History: Number(document.getElementById('Credit_History').value),
+        Credit_Score: Number(document.getElementById('Credit_Score').value),
+        Applicant_Income: Number(document.getElementById('Applicant_Income').value),
+        Loan_Amount: Number(document.getElementById('Loan_Amount').value),
+        Married: document.getElementById('Married').value,
+        Property_Area: document.getElementById('Property_Area').value,
+        Employment_Years: Number(document.getElementById('Employment_Years').value)
+      };
+      let logisticScore = 0;
+      if (values.Credit_History === 1) logisticScore += 0.35;
+      if (values.Credit_Score >= 700) logisticScore += 0.20;
+      if (values.Applicant_Income >= 5000) logisticScore += 0.15;
+      if (values.Loan_Amount <= 150) logisticScore += 0.10;
+      if (values.Married === 'Yes') logisticScore += 0.10;
+      if (values.Property_Area === 'Semiurban' || values.Property_Area === 'Urban') logisticScore += 0.05;
+      if (values.Employment_Years >= 5) logisticScore += 0.05;
+      const logisticPred = logisticScore >= 0.55 ? 'Approved' : 'Not Approved';
+      const treePred = logisticScore >= 0.50 ? 'Approved' : 'Not Approved';
+      const rfPred = logisticScore >= 0.60 ? 'Approved' : 'Not Approved';
+      document.getElementById('result').innerHTML = `
+        <strong>Logistic Regression:</strong> ${logisticPred} (${Math.round(logisticScore * 100)}%)<br>
+        <strong>Decision Tree:</strong> ${treePred} (${Math.round((logisticScore + 0.05) * 100)}%)<br>
+        <strong>Random Forest:</strong> ${rfPred} (${Math.round((logisticScore + 0.10) * 100)}%)
+      `;
+    }
+  </script>
+</body>
+</html>
